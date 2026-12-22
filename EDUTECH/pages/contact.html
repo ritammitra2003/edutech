@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us — StudyWallah EduTech</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div id="siteHeader"></div>
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid md:grid-cols-12 gap-8">
+    <div class="md:col-span-5 space-y-5">
+      <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-600">Get In Touch</span>
+      <h1 class="text-3xl sm:text-4xl font-black">Contact <span class="text-indigo-600">StudyWallah</span></h1>
+      <p class="text-sm text-slate-600 dark:text-slate-300">Messages submitted here are saved and visible inside the Admin Dashboard.</p>
+      <div class="space-y-3 text-sm">
+        <div class="flex items-center gap-3"><i data-lucide="mail" class="w-4 h-4 text-indigo-500"></i>support@studywallah.in</div>
+        <div class="flex items-center gap-3"><i data-lucide="phone" class="w-4 h-4 text-indigo-500"></i>+91 98765 43210</div>
+        <div class="flex items-center gap-3"><i data-lucide="map-pin" class="w-4 h-4 text-indigo-500"></i>Sector V, Salt Lake, Kolkata</div>
+      </div>
+    </div>
+    <form id="contactForm" class="md:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <input id="cName" required placeholder="Full Name *" class="px-4 py-3 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="cPhone" required placeholder="Phone Number *" class="px-4 py-3 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <input id="cEmail" type="email" required placeholder="Email Address *" class="w-full px-4 py-3 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+      <textarea id="cMsg" rows="4" required placeholder="How can we help you?" class="w-full px-4 py-3 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-500 transition">Send Message</button>
+    </form>
+  </main>
+  <div id="siteFooter"></div>
+  <script src="../js/data.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/ui.js"></script>
+  <script>
+    UI.renderPublicHeader('../', 'contact'); UI.renderPublicFooter('../'); UI.initRevealAndIcons();
+    document.getElementById('contactForm').onsubmit = e => {
+      e.preventDefault();
+      Store.addInquiry({ name: cName.value.trim(), phone: cPhone.value.trim(), email: cEmail.value.trim(), message: cMsg.value.trim() });
+      e.target.reset();
+      UI.toast('Message sent! Viewable in Admin Dashboard.', 'success');
+    };
+  </script>
+</body>
+</html>

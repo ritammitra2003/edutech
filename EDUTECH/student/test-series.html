@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mock Test Series — StudyWallah EduTech</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+  <div id="studentSidebar"></div>
+  <main class="flex-1 p-5 sm:p-8 max-w-5xl space-y-6">
+    <h1 class="text-2xl sm:text-3xl font-black">Mock Test Series</h1>
+    <div id="setup" class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+      <div><h2 class="font-black text-xl">All-India Mini Mock Test</h2><p class="text-sm text-slate-500">8 Questions · Physics, Chemistry, Maths & Biology · +4 / -1 Marking · 3 Minutes</p></div>
+      <button id="startBtn" class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-500">Start Test Now →</button>
+    </div>
+    <div id="active" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-5">
+      <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3">
+        <span id="qBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-700">Q1</span>
+        <div class="flex items-center gap-3">
+          <span id="timer" class="font-mono font-bold text-amber-600">03:00</span>
+          <button id="submitBtn" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Submit</button>
+        </div>
+      </div>
+      <div id="qText" class="text-lg font-bold"></div>
+      <div id="opts" class="space-y-2.5"></div>
+      <div class="flex justify-between pt-2">
+        <button id="prevBtn" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">← Prev</button>
+        <button id="nextBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">Next →</button>
+      </div>
+    </div>
+    <div id="result" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4"></div>
+    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800">
+      <h3 class="font-black text-lg mb-3">Attempt History</h3>
+      <div id="history" class="space-y-2 text-sm"></div>
+    </div>
+  </main>
+  <script src="../js/data.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/ui.js"></script>
+  <script>
+    UI.renderStudentSidebar('test-series');
+    const qs = window.SEED_DATA.quizBank;
+    let idx = 0, ans = {}, t = 180, iv = null;
+    function renderHistory() {
+      const h = Store.getTestHistory();
+      history.innerHTML = h.length ? h.map(x => `<div class="flex justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800"><span>${x.date}</span><span class="font-bold text-indigo-600">${x.score} / ${x.max} (${x.acc}%)</span></div>`).join('') : '<p class="text-slate-500 text-xs">No attempts yet.</p>';
+    }
+    function renderQ() {
+      const q = qs[idx];
+      qBadge.textContent = `Q${idx+1} / ${qs.length} · ${q.subject}`;
+      qText.textContent = q.q;
+      opts.innerHTML = q.opts.map((o, i) => `<button data-i="${i}" class="w-full text-left px-4 py-3 rounded-xl border text-sm font-semibold ${ans[q.id]===i?'bg-indigo-50 border-indigo-600 dark:bg-indigo-950':'border-slate-200 dark:border-slate-700'}">${String.fromCharCode(65+i)}. ${o}</button>`).join('');
+      opts.querySelectorAll('button').forEach(b => b.onclick = () => { ans[q.id] = Number(b.dataset.i); renderQ(); });
+    }
+    function finish() {
+      clearInterval(iv);
+      let ok = 0, bad = 0;
+      qs.forEach(q => { if (ans[q.id] === undefined) return; if (ans[q.id] === q.ans) ok++; else bad++; });
+      const score = ok * 4 - bad, max = qs.length * 4, acc = (ok + bad) ? Math.round((ok / (ok + bad)) * 100) : 0;
+      Store.addTestAttempt({ date: new Date().toLocaleString(), score, max, acc });
+      active.classList.add('hidden'); result.classList.remove('hidden');
+      result.innerHTML = `<div class="text-2xl font-black text-emerald-600">Score: ${score} / ${max} (${acc}% Accuracy)</div><p class="text-sm text-slate-500">Correct: ${ok} · Wrong: ${bad}</p><button onclick="location.reload()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">Take Again</button>`;
+      renderHistory(); UI.toast('Test submitted!', 'success');
+    }
+    startBtn.onclick = () => {
+      idx = 0; ans = {}; t = 180;
+      setup.classList.add('hidden'); result.classList.add('hidden'); active.classList.remove('hidden');
+      renderQ(); clearInterval(iv);
+      iv = setInterval(() => { t--; timer.textContent = String(Math.floor(Math.max(0,t)/60)).padStart(2,'0')+':'+String(Math.max(0,t)%60).padStart(2,'0'); if (t<=0) finish(); }, 1000);
+    };
+    prevBtn.onclick = () => { if (idx>0) { idx--; renderQ(); } };
+    nextBtn.onclick = () => { if (idx<qs.length-1) { idx++; renderQ(); } };
+    submitBtn.onclick = finish;
+    renderHistory(); UI.initRevealAndIcons();
+  </script>
+</body>
+</html>

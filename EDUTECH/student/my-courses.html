@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Courses — StudyWallah EduTech</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+  <div id="studentSidebar"></div>
+  <main class="flex-1 p-5 sm:p-8 max-w-6xl space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl sm:text-3xl font-black">My Enrolled Courses</h1>
+      <a href="../pages/courses.html" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ Explore More</a>
+    </div>
+    <div id="list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+  <script src="../js/data.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/ui.js"></script>
+  <script>
+    UI.renderStudentSidebar('my-courses');
+    const user = Store.getCurrentUser();
+    const ids = user ? (user.enrolled || []) : ['c5'];
+    const myCourses = Store.getCourses().filter(c => ids.includes(c.id));
+    document.getElementById('list').innerHTML = myCourses.map(c => `
+      <div class="card-hover bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col">
+        <div class="bg-gradient-to-br ${c.color || 'from-indigo-600 to-violet-700'} p-5 text-white">
+          <div class="text-xs font-bold opacity-90">${c.category} · ${c.mode}</div>
+          <h3 class="text-xl font-black mt-1">${c.title}</h3>
+        </div>
+        <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+          <p class="text-xs text-slate-500">${(c.lessons||[]).length} lectures available</p>
+          <a href="classroom.html?course=${c.id}" class="block text-center py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 transition">Open Classroom →</a>
+        </div>
+      </div>`).join('');
+    UI.initRevealAndIcons();
+  </script>
+</body>
+</html>

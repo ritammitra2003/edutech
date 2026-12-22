@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us — StudyWallah EduTech</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div id="siteHeader"></div>
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
+    <div class="text-center max-w-3xl mx-auto space-y-4">
+      <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-600">Our Mission</span>
+      <h1 class="text-3xl sm:text-5xl font-black">Quality Education for <span class="gradient-text">Every Student.</span></h1>
+      <p class="text-slate-600 dark:text-slate-300 text-lg leading-relaxed">StudyWallah is designed to make competitive exam preparation affordable, structured, and engaging — combining live teaching, practice tests, and smart tracking in one platform.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="text-3xl">🎯</div>
+        <h3 class="font-black text-lg">Exam-Focused</h3>
+        <p class="text-sm text-slate-500">Every lecture, DPP, and test is aligned to the latest JEE, NEET, Board & GATE patterns.</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="text-3xl">💡</div>
+        <h3 class="font-black text-lg">Affordable Pricing</h3>
+        <p class="text-sm text-slate-500">Built to remove financial barriers with free foundation batches and coupon scholarships.</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="text-3xl">🚀</div>
+        <h3 class="font-black text-lg">Ready to Scale</h3>
+        <p class="text-sm text-slate-500">Clean modular folders so you can plug in Firebase, Razorpay, or custom APIs anytime.</p>
+      </div>
+    </div>
+  </main>
+  <div id="siteFooter"></div>
+  <script src="../js/data.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/ui.js"></script>
+  <script>UI.renderPublicHeader('../', 'about'); UI.renderPublicFooter('../'); UI.initRevealAndIcons();</script>
+</body>
+</html>

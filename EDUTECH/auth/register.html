@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Student Account — StudyWallah EduTech</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-white to-violet-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950">
+  <div class="slide-up w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-6">
+    <a href="../index.html" class="flex items-center gap-2.5 justify-center">
+      <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-black flex items-center justify-center">SW</div>
+      <span class="font-black text-xl">Study<span class="text-indigo-600">Wallah</span></span>
+    </a>
+    <div class="text-center">
+      <h1 class="text-2xl font-black">Create Account</h1>
+      <p class="text-xs text-slate-500 mt-1">Get instant access to free batches & mock tests.</p>
+    </div>
+    <form id="regForm" class="space-y-3">
+      <input id="rName" required placeholder="Full Name" class="w-full px-4 py-3 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+      <input id="rEmail" type="email" required placeholder="Email Address" class="w-full px-4 py-3 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+      <input id="rPhone" type="tel" required placeholder="Phone Number" class="w-full px-4 py-3 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+      <select id="rGoal" class="w-full px-4 py-3 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none">
+        <option>IIT JEE</option><option>NEET</option><option>Class 11–12</option><option>Class 9–10</option><option>UPSC</option><option>GATE</option>
+      </select>
+      <input id="rPass" type="password" minlength="6" required placeholder="Password (min 6 chars)" class="w-full px-4 py-3 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+      <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-500 transition shadow-lg">Register & Start Learning →</button>
+    </form>
+    <p class="text-center text-sm text-slate-500">Already registered? <a href="login.html" class="font-bold text-indigo-600 hover:underline">Login</a></p>
+  </div>
+  <script src="../js/data.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/ui.js"></script>
+  <script>
+    document.getElementById('regForm').onsubmit = e => {
+      e.preventDefault();
+      const res = Store.registerStudent({ name: rName.value.trim(), email: rEmail.value.trim(), phone: rPhone.value.trim(), goal: rGoal.value, password: rPass.value });
+      if (res.ok) { UI.toast('Account created! Welcome 🎉', 'success'); setTimeout(() => location.href = '../student/dashboard.html', 450); }
+      else UI.toast(res.error, 'error');
+    };
+  </script>
+</body>
+</html>

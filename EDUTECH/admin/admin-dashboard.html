@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — StudyWallah EduTech</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+  <div id="adminSidebar"></div>
+  <main class="flex-1 p-5 sm:p-8 max-w-6xl space-y-8">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black">Admin Overview</h1>
+      <p class="text-sm text-slate-500">Live platform metrics synced from localStorage.</p>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800"><div class="text-xs font-bold text-slate-500">Total Students</div><div id="sStu" class="text-3xl font-black text-indigo-600 mt-1">0</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800"><div class="text-xs font-bold text-slate-500">Total Courses</div><div id="sCou" class="text-3xl font-black text-violet-600 mt-1">0</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800"><div class="text-xs font-bold text-slate-500">Total Teachers</div><div id="sTea" class="text-3xl font-black text-emerald-600 mt-1">0</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800"><div class="text-xs font-bold text-slate-500">Revenue (Demo)</div><div id="sRev" class="text-3xl font-black text-amber-500 mt-1">₹0</div></div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800">
+        <h2 class="font-black text-lg mb-3">Recent Orders</h2>
+        <div id="ordersList" class="space-y-2 text-sm"></div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800">
+        <h2 class="font-black text-lg mb-3">Contact Inquiries</h2>
+        <div id="inqList" class="space-y-2 text-sm"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../js/data.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/ui.js"></script>
+  <script>
+    if (UI.requireAdmin()) {
+      UI.renderAdminSidebar('dashboard');
+      const orders = Store.getOrders();
+      const rev = orders.reduce((s, o) => s + (Number(o.amount)||0), 0);
+      sStu.textContent = Store.getStudents().length;
+      sCou.textContent = Store.getCourses().length;
+      sTea.textContent = Store.getTeachers().length;
+      sRev.textContent = '₹' + rev.toLocaleString('en-IN');
+      ordersList.innerHTML = orders.map(o => `<div class="flex justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800"><div><div class="font-bold">${o.courseTitle}</div><div class="text-xs text-slate-500">${o.studentEmail} · ${o.date}</div></div><div class="font-black text-emerald-600">₹${Number(o.amount).toLocaleString('en-IN')}</div></div>`).join('') || '<p class="text-slate-500 text-xs">No orders yet.</p>';
+      const inqs = Store.getInquiries();
+      inqList.innerHTML = inqs.map(q => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="font-bold">${q.name} (${q.phone})</div><div class="text-xs text-slate-500">${q.message}</div></div>`).join('') || '<p class="text-slate-500 text-xs">No inquiries yet.</p>';
+      UI.initRevealAndIcons();
+    }
+  </script>
+</body>
+</html>

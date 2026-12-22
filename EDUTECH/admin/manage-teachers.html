@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Teachers — StudyWallah EduTech</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+  <div id="adminSidebar"></div>
+  <main class="flex-1 p-5 sm:p-8 max-w-6xl space-y-6">
+    <div class="flex flex-wrap justify-between items-center gap-3">
+      <h1 class="text-2xl sm:text-3xl font-black">Manage Teachers</h1>
+      <button id="addBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-500">+ Add Teacher</button>
+    </div>
+    <form id="tForm" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <input type="hidden" id="tId" />
+      <input id="tName" required placeholder="Full Name" class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+      <input id="tRole" required placeholder="Role (e.g. Physics Lead)" class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+      <input id="tSubject" required placeholder="Subject" class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+      <input id="tAlma" placeholder="Institute (e.g. IIT Delhi)" class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+      <input id="tExp" placeholder="Experience (e.g. 8+ Years)" class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+      <input id="tBio" placeholder="Short Bio" class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+      <div class="sm:col-span-2 lg:col-span-3 flex gap-2">
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">Save Teacher</button>
+        <button type="button" id="cancelBtn" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">Cancel</button>
+      </div>
+    </form>
+    <div id="tableWrap" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-x-auto"></div>
+  </main>
+  <script src="../js/data.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/ui.js"></script>
+  <script>
+    if (UI.requireAdmin()) {
+      UI.renderAdminSidebar('teachers');
+      function render() {
+        const list = Store.getTeachers();
+        tableWrap.innerHTML = `<table class="w-full text-sm text-left"><thead class="text-xs uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800"><tr><th class="p-4">Name</th><th class="p-4">Subject</th><th class="p-4">Experience</th><th class="p-4 text-right">Actions</th></tr></thead><tbody>
+          ${list.map(t => `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="p-4 font-bold">${t.name}</td><td class="p-4">${t.subject}</td><td class="p-4">${t.exp}</td><td class="p-4 text-right space-x-2">
+            <button data-e="${t.id}" class="edit-btn text-indigo-600 font-bold text-xs">Edit</button>
+            <button data-d="${t.id}" class="del-btn text-rose-600 font-bold text-xs">Delete</button>
+          </td></tr>`).join('')}
+        </tbody></table>`;
+        tableWrap.querySelectorAll('.edit-btn').forEach(b => b.onclick = () => {
+          const t = Store.getTeacher(b.dataset.e);
+          tId.value = t.id; tName.value = t.name; tRole.value = t.role; tSubject.value = t.subject; tAlma.value = t.alma || ''; tExp.value = t.exp || ''; tBio.value = t.bio || '';
+          tForm.classList.remove('hidden');
+        });
+        tableWrap.querySelectorAll('.del-btn').forEach(b => b.onclick = () => { Store.deleteTeacher(b.dataset.d); UI.toast('Teacher removed', 'info'); render(); });
+        UI.initRevealAndIcons();
+      }
+      addBtn.onclick = () => { tForm.reset(); tId.value = ''; tForm.classList.remove('hidden'); };
+      cancelBtn.onclick = () => tForm.classList.add('hidden');
+      tForm.onsubmit = e => {
+        e.preventDefault();
+        Store.saveTeacher({
+          id: tId.value || ('t' + Date.now()), name: tName.value.trim(), role: tRole.value.trim(),
+          subject: tSubject.value.trim(), alma: tAlma.value.trim() || 'India', exp: tExp.value.trim() || '5+ Years',
+          bio: tBio.value.trim() || 'Experienced educator.', rating: 4.8, students: '50K+', color: 'from-indigo-600 to-violet-700'
+        });
+        tForm.classList.add('hidden'); UI.toast('Teacher saved!', 'success'); render();
+      };
+      render();
+    }
+  </script>
+</body>
+</html>

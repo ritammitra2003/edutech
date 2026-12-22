@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pricing Plans — StudyWallah EduTech</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div id="siteHeader"></div>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-600">Simple & Transparent</span>
+      <h1 class="text-3xl sm:text-4xl font-black mt-1">Choose Your <span class="text-indigo-600">Learning Plan</span></h1>
+      <p class="text-slate-500 mt-2">Apply coupon <strong>PW10</strong>, <strong>STUDY20</strong>, or <strong>SAVE25</strong> during checkout.</p>
+    </div>
+    <div id="plansGrid" class="grid md:grid-cols-3 gap-6"></div>
+  </main>
+  <div id="siteFooter"></div>
+  <script src="../js/data.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/ui.js"></script>
+  <script>
+    UI.renderPublicHeader('../', 'pricing');
+    UI.renderPublicFooter('../');
+    document.getElementById('plansGrid').innerHTML = window.SEED_DATA.plans.map(p => `
+      <div class="card-hover bg-white dark:bg-slate-900 rounded-3xl p-7 border ${p.color} flex flex-col justify-between gap-6">
+        <div>
+          ${p.badge ? `<span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-extrabold mb-3">${p.badge}</span>` : ''}
+          <h3 class="text-2xl font-black">${p.name}</h3>
+          <p class="text-sm text-slate-500 mt-1">${p.desc}</p>
+          <div class="mt-5 flex items-baseline gap-1">
+            <span class="text-4xl font-black">${p.price===0?'₹0':'₹'+p.price.toLocaleString('en-IN')}</span>
+            <span class="text-sm text-slate-500">${p.period}</span>
+          </div>
+          <ul class="mt-6 space-y-2.5 text-sm">
+            ${p.features.map(f => `<li class="flex items-center gap-2 font-medium"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i>${f}</li>`).join('')}
+          </ul>
+        </div>
+        <a href="../payment/checkout.html?plan=${p.id}" class="block text-center py-3 rounded-xl ${p.badge?'bg-indigo-600 text-white':'bg-slate-900 text-white dark:bg-white dark:text-slate-900'} font-bold hover:opacity-90 transition">Get Started →</a>
+      </div>`).join('');
+    UI.initRevealAndIcons();
+  </script>
+</body>
+</html>

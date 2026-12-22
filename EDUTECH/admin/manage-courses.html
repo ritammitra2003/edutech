@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Courses — StudyWallah EduTech</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+  <div id="adminSidebar"></div>
+  <main class="flex-1 p-5 sm:p-8 max-w-6xl space-y-6">
+    <div class="flex flex-wrap justify-between items-center gap-3">
+      <h1 class="text-2xl sm:text-3xl font-black">Manage Courses</h1>
+      <button id="addBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-500">+ Add Course</button>
+    </div>
+    <form id="cForm" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <input type="hidden" id="cId" />
+      <input id="cTitle" required placeholder="Course Title" class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+      <select id="cCat" class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none"><option>IIT JEE</option><option>NEET</option><option>Class 11–12</option><option>Class 9–10</option><option>UPSC</option><option>GATE</option></select>
+      <select id="cMode" class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none"><option>Live</option><option>Recorded</option></select>
+      <input id="cPrice" type="number" required placeholder="Price (₹)" class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+      <input id="cMrp" type="number" required placeholder="MRP (₹)" class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+      <input id="cStart" placeholder="Start Date (e.g. 1 Feb 2027)" class="px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+      <div class="sm:col-span-2 lg:col-span-3 flex gap-2">
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">Save Course</button>
+        <button type="button" id="cancelBtn" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">Cancel</button>
+      </div>
+    </form>
+    <div id="tableWrap" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-x-auto"></div>
+  </main>
+  <script src="../js/data.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/ui.js"></script>
+  <script>
+    if (UI.requireAdmin()) {
+      UI.renderAdminSidebar('courses');
+      function render() {
+        const list = Store.getCourses();
+        tableWrap.innerHTML = `<table class="w-full text-sm text-left"><thead class="text-xs uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800"><tr><th class="p-4">Course</th><th class="p-4">Category</th><th class="p-4">Mode</th><th class="p-4">Price</th><th class="p-4 text-right">Actions</th></tr></thead><tbody>
+          ${list.map(c => `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="p-4 font-bold">${c.title}</td><td class="p-4">${c.category}</td><td class="p-4">${c.mode}</td><td class="p-4 font-semibold">₹${c.price}</td><td class="p-4 text-right space-x-2">
+            <button data-e="${c.id}" class="edit-btn text-indigo-600 font-bold text-xs">Edit</button>
+            <button data-d="${c.id}" class="del-btn text-rose-600 font-bold text-xs">Delete</button>
+          </td></tr>`).join('')}
+        </tbody></table>`;
+        tableWrap.querySelectorAll('.edit-btn').forEach(b => b.onclick = () => {
+          const c = Store.getCourse(b.dataset.e);
+          cId.value = c.id; cTitle.value = c.title; cCat.value = c.category; cMode.value = c.mode; cPrice.value = c.price; cMrp.value = c.mrp; cStart.value = c.start || '';
+          cForm.classList.remove('hidden');
+        });
+        tableWrap.querySelectorAll('.del-btn').forEach(b => b.onclick = () => { Store.deleteCourse(b.dataset.d); UI.toast('Course deleted', 'info'); render(); });
+        UI.initRevealAndIcons();
+      }
+      addBtn.onclick = () => { cForm.reset(); cId.value = ''; cForm.classList.remove('hidden'); };
+      cancelBtn.onclick = () => cForm.classList.add('hidden');
+      cForm.onsubmit = e => {
+        e.preventDefault();
+        Store.saveCourse({
+          id: cId.value || ('c' + Date.now()),
+          title: cTitle.value.trim(), category: cCat.value, mode: cMode.value,
+          price: Number(cPrice.value)||0, mrp: Number(cMrp.value)||0,
+          start: cStart.value.trim() || 'Available Now', badge: 'NEW', rating: 4.8,
+          teacherId: Store.getTeachers()[0]?.id || 't1', color: 'from-indigo-600 to-violet-700',
+          lessons: Store.getCourse(cId.value)?.lessons || window.SEED_DATA.courses[0].lessons
+        });
+        cForm.classList.add('hidden'); UI.toast('Course saved & synced to live site!', 'success'); render();
+      };
+      render();
+    }
+  </script>
+</body>
+</html>

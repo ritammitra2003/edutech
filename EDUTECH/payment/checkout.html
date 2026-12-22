@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — StudyWallah EduTech</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div id="siteHeader"></div>
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+    <h1 class="text-3xl font-black mb-6">Complete Your <span class="text-indigo-600">Enrollment</span></h1>
+    <div class="grid md:grid-cols-12 gap-6">
+      <div class="md:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-5">
+        <h2 class="font-black text-lg">Payment Method (Demo Simulator)</h2>
+        <div class="space-y-2.5 text-sm">
+          <label class="flex items-center gap-3 p-3.5 rounded-xl border border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30 cursor-pointer"><input type="radio" name="pm" checked /> <strong>UPI</strong> (GPay / PhonePe / Paytm)</label>
+          <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer"><input type="radio" name="pm" /> <strong>Credit / Debit Card</strong></label>
+          <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer"><input type="radio" name="pm" /> <strong>Net Banking</strong></label>
+        </div>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button id="paySuccessBtn" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-extrabold shadow-lg hover:opacity-95 transition">Pay & Enroll Now →</button>
+          <button id="payFailBtn" class="px-4 py-3.5 rounded-xl border border-rose-300 text-rose-600 text-xs font-bold hover:bg-rose-50 dark:hover:bg-rose-950/40">Simulate Failure</button>
+        </div>
+      </div>
+      <div class="md:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4 h-fit">
+        <div class="text-xs font-bold uppercase text-indigo-600">Order Summary</div>
+        <div id="sumTitle" class="font-black text-xl">Course</div>
+        <div class="space-y-2 text-sm border-t border-slate-200 dark:border-slate-800 pt-3">
+          <div class="flex justify-between"><span class="text-slate-500">Price</span><span id="sumPrice" class="font-semibold"></span></div>
+          <div id="discRow" class="hidden flex justify-between text-emerald-600"><span>Discount</span><span id="sumDisc" class="font-bold"></span></div>
+          <div class="flex justify-between text-lg font-black pt-2 border-t border-slate-200 dark:border-slate-800"><span>Total</span><span id="sumTotal"></span></div>
+        </div>
+        <div class="flex gap-2">
+          <input id="cpn" placeholder="PW10 / STUDY20 / SAVE25" class="flex-1 px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 outline-none uppercase" />
+          <button id="cpnBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold">Apply</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="siteFooter"></div>
+  <script src="../js/data.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/ui.js"></script>
+  <script>
+    UI.renderPublicHeader('../', 'courses'); UI.renderPublicFooter('../');
+    const cid = new URLSearchParams(location.search).get('course');
+    const course = Store.getCourse(cid) || Store.getCourses()[0];
+    let applied = null;
+    function calc() {
+      const pct = applied ? window.SEED_DATA.coupons[applied].percent : 0;
+      const disc = Math.round((course.price * pct) / 100);
+      const total = Math.max(0, course.price - disc);
+      sumTitle.textContent = course.title;
+      sumPrice.textContent = course.price === 0 ? 'FREE' : '₹' + course.price.toLocaleString('en-IN');
+      if (disc > 0) { discRow.classList.remove('hidden'); sumDisc.textContent = `-₹${disc} (${applied})`; }
+      else discRow.classList.add('hidden');
+      sumTotal.textContent = total === 0 ? 'FREE' : '₹' + total.toLocaleString('en-IN');
+      return total;
+    }
+    cpnBtn.onclick = () => {
+      const code = cpn.value.trim().toUpperCase();
+      if (window.SEED_DATA.coupons[code]) { applied = code; UI.toast(`Coupon ${code} applied!`, 'success'); }
+      else { applied = null; UI.toast('Invalid coupon code', 'error'); }
+      calc();
+    };
+    paySuccessBtn.onclick = () => {
+      const order = Store.enrollCourse(course.id, calc(), applied);
+      location.href = `payment-success.html?order=${order.id}&course=${encodeURIComponent(course.title)}`;
+    };
+    payFailBtn.onclick = () => { location.href = `payment-failed.html?course=${course.id}`; };
+    calc(); UI.initRevealAndIcons();
+  </script>
+</body>
+</html>

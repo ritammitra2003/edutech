@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Courses & Batches — StudyWallah EduTech</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div id="siteHeader"></div>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-600">Full Catalog</span>
+        <h1 class="text-3xl sm:text-4xl font-black mt-1">All <span class="text-indigo-600">Batches & Courses</span></h1>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <input id="searchBox" type="text" placeholder="Search batch..." class="px-4 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:border-indigo-500" />
+        <select id="modeSel" class="px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none">
+          <option value="all">All Modes</option><option value="Live">Live</option><option value="Recorded">Recorded</option><option value="Free">Free</option>
+        </select>
+        <select id="sortSel" class="px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none">
+          <option value="popular">Popular</option><option value="low">Price: Low–High</option><option value="high">Price: High–Low</option>
+        </select>
+      </div>
+    </div>
+    <div id="catBar" class="flex flex-wrap gap-2 mb-8"></div>
+    <div id="grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+  <div id="siteFooter"></div>
+  <script src="../js/data.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/ui.js"></script>
+  <script>
+    UI.renderPublicHeader('../', 'courses');
+    UI.renderPublicFooter('../');
+    let activeCat = 'All';
+    function render() {
+      const all = Store.getCourses();
+      const cats = ['All', ...new Set(all.map(c => c.category))];
+      document.getElementById('catBar').innerHTML = cats.map(c => `<button data-c="${c}" class="px-4 py-1.5 rounded-full text-sm font-bold transition ${activeCat===c?'bg-indigo-600 text-white':'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">${c}</button>`).join('');
+      document.querySelectorAll('#catBar button').forEach(b => b.onclick = () => { activeCat = b.dataset.c; render(); });
+
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      const mode = document.getElementById('modeSel').value;
+      const sort = document.getElementById('sortSel').value;
+      let list = all.filter(c => {
+        if (activeCat !== 'All' && c.category !== activeCat) return false;
+        if (mode === 'Free' && c.price !== 0) return false;
+        if ((mode === 'Live' || mode === 'Recorded') && c.mode !== mode) return false;
+        if (q && !(c.title + ' ' + c.category + ' ' + (c.desc||'')).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (sort === 'low') list.sort((a,b) => a.price - b.price);
+      if (sort === 'high') list.sort((a,b) => b.price - a.price);
+      document.getElementById('grid').innerHTML = list.length
+        ? list.map(c => UI.courseCardHTML(c, '../')).join('')
+        : '<p class="col-span-full text-center text-slate-500 py-12">No courses found.</p>';
+      UI.initRevealAndIcons();
+    }
+    document.getElementById('searchBox').oninput = render;
+    document.getElementById('modeSel').onchange = render;
+    document.getElementById('sortSel').onchange = render;
+    render();
+  </script>
+</body>
+</html>
